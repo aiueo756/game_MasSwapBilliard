@@ -26,15 +26,3 @@ URL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%93%E3%83%AA%E3%83%A
 利用規約URL：https://soundeffect-lab.info/agreement/
 利用規約：配布サイトの効果音ラボの利用規約に準じる
 クレジット表記：任意
-
-・ball_02.png（AI生成画像）
-画像の生成元：ChatGPT
-利用規約URL：https://openai.com/ja-JP/policies/row-terms-of-use/
-
-・player.png（AI生成画像）
-画像の生成元：ChatGPT
-利用規約URL：https://openai.com/ja-JP/policies/row-terms-of-use/
-
-・billiard_table.png（AI生成画像）
-画像の生成元：ChatGPT
-利用規約URL：https://openai.com/ja-JP/policies/row-terms-of-use/
