@@ -1609,7 +1609,7 @@ void BilliardScene::draw()
 	}
 
 #ifdef _DEBUG
-	debug();
+	//debug();
 #endif // DEBUG
 }
 
