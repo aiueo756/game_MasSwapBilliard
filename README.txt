@@ -36,11 +36,14 @@ URL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%93%E3%83%AA%E3%83%A
 ・ball_07_64x64.png（AI生成画像）
 ・ball_08_64x64.png（AI生成画像）
 ・ball_09_64x64.png（AI生成画像）
+・ball_original_dame_64x64.png（AI生成画像）
+・ball_original_next_64x64.png（AI生成画像）
 ・ball_player_64x64.png（AI生成画像）
 ・ball_status_mass_down_64x64.png（AI生成画像）
 ・ball_status_mass_up_64x64.png（AI生成画像）
 ・ball_status_normal_64x64.png（AI生成画像）
 ・ball_status_swap_64x64.png（AI生成画像）
+・billiard_table_480x640.png（AI生成画像）
 使用AI：Gemini
 Google利用規約URL：https://policies.google.com/terms?hl=ja
 Google生成AIの追加利用規約URL：https://policies.google.com/terms/generative-ai?hl=ja
