@@ -138,7 +138,6 @@
     <ClCompile Include="Keyboard.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Mouse.cpp" />
-    <ClCompile Include="PaddleActor.cpp" />
     <ClCompile Include="PlayerBall.cpp" />
     <ClCompile Include="Scene.cpp" />
     <ClCompile Include="SoundActor.cpp" />
@@ -156,7 +155,6 @@
     <ClInclude Include="GMath.h" />
     <ClInclude Include="Keyboard.h" />
     <ClInclude Include="Mouse.h" />
-    <ClInclude Include="PaddleActor.h" />
     <ClInclude Include="PlayerBall.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SoundActor.h" />

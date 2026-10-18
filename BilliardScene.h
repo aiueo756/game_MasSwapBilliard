@@ -2,7 +2,6 @@
 
 #include "Scene.h"
 #include "Actor.h"
-#include "PaddleActor.h"
 #include "SpriteActor.h"
 #include "BallActor.h"
 #include "SoundActor.h"

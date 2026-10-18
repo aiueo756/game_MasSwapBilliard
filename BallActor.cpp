@@ -1,6 +1,5 @@
 #include "BallActor.h"
 #include "Game.h"
-#include "PaddleActor.h"
 #include "BilliardScene.h"
 #include "BlockActor.h"
 
