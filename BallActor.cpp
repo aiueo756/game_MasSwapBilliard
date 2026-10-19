@@ -322,7 +322,8 @@ bool BallActor::impactBlock(BlockActor* block)
 		//壁に向かって動いている時だけ反射させる（壁の中でガタガタ震えるバグを防止）
 		if (vn < 0.0f)
 		{
-			const float restitution = 0.8f; //反発係数
+			//反発係数
+			const float restitution = 0.8f; 
 			m_vel.x = m_vel.x - (1.0f + restitution) * vn * normal.x;
 			m_vel.y = m_vel.y - (1.0f + restitution) * vn * normal.y;
 		}

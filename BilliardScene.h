@@ -86,6 +86,7 @@ private:
 	static const COLORREF PlayerColor;
 	static const COLORREF PocketColor;
 
+	//音を鳴らすサウンドアクターの実体
 	SoundActor m_sound;
 
 	//的球を管理する配列
