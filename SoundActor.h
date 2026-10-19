@@ -28,6 +28,11 @@ public:
 	void setBGMVolume(float volume);
 	void setSEVolume(float volume);
 
+	//キャッシュに保存したSEデータをまとめて削除する関数（シーンの切り替わりの際に使う用）
+	void clearSECache();
+
+	//キャッシュから指定したSEデータを削除する関数
+	void unloadSECache(const wchar_t* filePath);
 private:
 	IXAudio2* pXAudio2 = nullptr;
 	IXAudio2MasteringVoice* pMasterVoice = nullptr;
@@ -52,6 +57,7 @@ private:
 	struct SoundEffect
 	{
 		IXAudio2SourceVoice* pSourceVoice;
+		std::wstring filePath;
 	};
 
 	std::vector<SoundEffect> activeSEs;
