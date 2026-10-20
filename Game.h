@@ -248,13 +248,18 @@ private:
 	//予約された処理を記憶しておく変数
 	std::function<void(Scene*)> m_onSceneInit;
 	
+	//キーボードやマウスなどの入力処理をする関数
 	void input();
+	//ゲーム全体の更新処理をする関数
 	void update(float deltaTime);
+	//ゲーム全体の描画処理をする関数
 	void draw();
 
+	//バックバッファを全消去する関数
 	void clear();
+	//バックバッファを表画面に転送する関数
 	void flip();
-
+	//フレームレート同期、デルタタイムを計測する関数
 	bool tick(float& deltaTime);
 };
 

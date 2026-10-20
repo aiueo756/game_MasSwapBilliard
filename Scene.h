@@ -23,7 +23,10 @@ public:
 	bool isRunning()const { return m_isRunning; }
 
 protected:
+	//シーンごとでgameクラスを使うための生ポインタ
 	class Game* m_game;
+	
+	//ゲームの進行状態
 	bool m_isRunning;
 
 	virtual void debug() = 0;

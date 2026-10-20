@@ -144,7 +144,7 @@ void Game::update(float deltaTime)
 	//ゲームの更新処理
 	m_scene->update(deltaTime);
 
-	//シーン遷移がリクエストされている
+	//ゲームの更新処理が終わってから、シーン遷移をする
 	if(m_hasRequestedScene)
 	{
 		//読み込んだ画像データをすべて解放する
@@ -157,6 +157,7 @@ void Game::update(float deltaTime)
 		m_scene = createScene(m_requestedScene);
 		m_hasRequestedScene = false;	
 
+		//新しいシーンで予約された処理を実行する
 		if (m_onSceneInit)
 		{
 			m_onSceneInit(m_scene.get());
@@ -169,13 +170,13 @@ void Game::update(float deltaTime)
 
 void Game::draw()
 {
-	//ゲーム画面を全消去
+	//バックバッファをすべて削除する
 	clear();
 
-	//ゲーム画面を描画
+	//バックバッファにゲーム画面を描画
 	m_scene->draw();
 
-	//
+	//バックバッファを表画面に転送する
 	flip();
 }
 
@@ -205,20 +206,20 @@ void Game::drawLine(
 {
 	if (!m_graphics) return;
 
-	// アンチエイリアスを有効化（境界のギザギザを滑らかにする）
+	//アンチエイリアスを有効化（境界のギザギザを滑らかにする）
 	m_graphics->SetSmoothingMode(AntiAlius ? Gdiplus::SmoothingModeAntiAlias : Gdiplus::SmoothingModeNone);
 
-	// COLORREF (RGB) から GDI+ Color (ARGB) を作成（不透明度255）
+	//COLORREFから GdiplusのColor (ARGB) を作成（不透明度255）
 	Gdiplus::Color gdiColor(255, GetRValue(color), GetGValue(color), GetBValue(color));
 
-	// GDI+ ペンを生成（太さを float で指定可能）
+	//Gdiplusペンを生成（太さを float で指定可能）
 	Gdiplus::Pen pen(gdiColor, static_cast<Gdiplus::REAL>(width));
 
-	// 端点を丸くして線の継ぎ目や端のトゲを消す（お好みで設定可能）
+	//端点を丸くして線の継ぎ目や端のトゲを消す
 	pen.SetStartCap(Gdiplus::LineCapRound);
 	pen.SetEndCap(Gdiplus::LineCapRound);
 
-	// 浮動小数点数（float）のまま滑らかに描画
+	//浮動小数点数（float）のまま滑らかに描画
 	m_graphics->DrawLine(
 		&pen,
 		static_cast<Gdiplus::REAL>(start.x),
@@ -291,16 +292,18 @@ void Game::drawCircleRotate(
 	//現在のグラフィックス状態を保存
 	const Gdiplus::GraphicsState state = m_graphics->Save();
 
-	//pivotを原点に移動 -> 2. 回転 -> 3. pivot位置へ復元
+	//pivot座標を原点に移動
 	m_graphics->TranslateTransform(
 		static_cast<Gdiplus::REAL>(-pivot.x), 
 		static_cast<Gdiplus::REAL>(-pivot.y), 
 		Gdiplus::MatrixOrderAppend
 	);
+	//pivotを中心に回転した座標に更新
 	m_graphics->RotateTransform(
 		static_cast<Gdiplus::REAL>(angleDeg), 
 		Gdiplus::MatrixOrderAppend
 	);
+	//pivot座標を元の位置に復元
 	m_graphics->TranslateTransform(
 		static_cast<Gdiplus::REAL>(pivot.x), 
 		static_cast<Gdiplus::REAL>(pivot.y),
@@ -342,16 +345,26 @@ void Game::drawCircleRotate(
 	m_graphics->Restore(state);
 }
 
+//true : 目標フレームレートに到達した
+//false : 目標フレームレートに到達していない
 bool Game::tick(float& deltaTime)
 {
 	QueryPerformanceCounter(&m_endTime);
+	//時間が全く経っていない場合はスキップ
 	if (m_endTime.QuadPart - m_startTime.QuadPart == 0) return false;
 
+	//前フレームからの経過時間（秒）を計算
 	deltaTime = (float)(m_endTime.QuadPart - m_startTime.QuadPart) / (float)m_freqTime.QuadPart;
+	
+	//目標フレームレート未満ならスキップ
 	if (deltaTime < (1.0f / (FrameRate + 1.0f))) return false;
 
+	//計測基準時間を今回計測した時間に更新する
 	m_startTime = m_endTime;
+
+	//想定以上にdeltaTimeが上がるのを防ぐために上限でクランプする
 	deltaTime = (deltaTime > MaxDeltaTime) ? MaxDeltaTime : deltaTime;
+	
 	return true;
 }
 
@@ -549,16 +562,18 @@ void Game::drawRectRotate(
 	//現在の座標変換状態を退避
 	const Gdiplus::GraphicsState state = m_graphics->Save();
 
-	//pivot を原点に移動 -> 回転 -> pivot 位置へ戻す
+	//pivot座標を原点に移動
 	m_graphics->TranslateTransform(
 		static_cast<Gdiplus::REAL>(-pivot.x),
 		static_cast<Gdiplus::REAL>(-pivot.y),
 		Gdiplus::MatrixOrderAppend
 	);
+	//pivotを中心に回転した座標に更新
 	m_graphics->RotateTransform(
 		static_cast<Gdiplus::REAL>(angleDeg),
 		Gdiplus::MatrixOrderAppend
 	);
+	//pivot座標を元の位置に復元
 	m_graphics->TranslateTransform(
 		static_cast<Gdiplus::REAL>(pivot.x), 
 		static_cast<Gdiplus::REAL>(pivot.y), 
@@ -648,8 +663,8 @@ void Game::drawRect(
 		Gdiplus::Pen pen(lineColor, penWidth);
 
 		//枠線を矩形の内側に揃えたい場合は位置補正
-		//デフォルトの PenAlignmentCenter だと線の太さの半分が外側にはみ出すため、
-		//枠内にきっちり収めたい場合は Inset を設定
+		//デフォルトのPenAlignmentCenterだと線の太さの半分が外側にはみ出すため、
+		//枠内にきっちり収めたい場合はInsetを設定
 		pen.SetAlignment(Gdiplus::PenAlignmentInset);
 
 		m_graphics->DrawRectangle(&pen, x, y, w, h);
@@ -707,7 +722,7 @@ void Game::drawTriangleRotate(
 	//変換解除
 	ModifyWorldTransform(m_backBufferDC, NULL, MWT_IDENTITY);
 
-	// 元に戻す
+	//元に戻す
 	SelectObject(m_backBufferDC, oldBrush);
 	SelectObject(m_backBufferDC, oldPen);
 	DeleteObject(triBrush);
@@ -718,12 +733,16 @@ void Game::drawTriangleRotate(
 //false : 画像読み込み失敗
 bool Game::loadImage(const std::wstring& filePath, int& imgWidth, int& imgHeight)
 {
+	//キャッシュの中に画像データがあるか確認する
 	auto it = m_imageCache.find(filePath);
 
+	//キャッシュに画像データがなかったら、画像を読み込む
 	if (it != m_imageCache.end())
 	{
+		//画像の縦幅、横幅のサイズを取得する
 		imgWidth = it->second.width;
 		imgHeight = it->second.height;
+
 		return true;
 	}
 
@@ -768,7 +787,6 @@ void Game::releaseImage(const std::wstring& filePath)
 	auto it = m_imageCache.find(filePath);
 	if (it != m_imageCache.end())
 	{
-		//unique_ptr が解体されて Gdiplus::Bitmap が破棄される
 		m_imageCache.erase(it);
 	}
 }

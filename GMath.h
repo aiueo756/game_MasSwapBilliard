@@ -47,9 +47,13 @@ float dot(const Vector2d& a, const Vector2d& b);
 //2次元ベクトルの外積関数
 float cross(const Vector2d& a, const Vector2d& b);
 
+//すべての要素が0.0fの2次元ベクトル
 extern const Vector2d ZeroVec2d;
+//すべての要素が1.0fの2次元ベクトル
 extern const Vector2d Ones2d;
+//X軸が1.0f,Y軸が0.0fの2次元ベクトル
 extern const Vector2d UnitVecX2d;
+//X軸が0.0f,Y軸が1.0fの2次元ベクトル
 extern const Vector2d UnitVecY2d;
-
+//円周率
 extern const float PI;

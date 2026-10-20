@@ -60,7 +60,7 @@ TitleScene::TitleScene(Game* game)
 	//ステージ選択画面の背景画像読み込み
 	m_stageSelectBG = std::make_unique<SpriteActor>(this, L"src\\stageSelect_BG_480x740.png");
 	if (!m_stageSelectBG->isEnabled()) throw std::exception();
-
+	
 	//フォントの読み込み
 	if (!m_game->loadCustomFont(L"src\\えるまー.ttf")) throw std::exception();
 

@@ -11,6 +11,7 @@ Actor::Actor(Scene* scene)
 
 void updateActors(std::vector<Actor*>& actors, float deltaTime)
 {
+	//イテレーターを使ってまとめて更新する
 	for (auto it = actors.begin(); it != actors.end(); ++it)
 	{
 		(*it)->update(deltaTime);
@@ -19,6 +20,7 @@ void updateActors(std::vector<Actor*>& actors, float deltaTime)
 
 void drawActors(std::vector<Actor*>& actors)
 {
+	//イテレーターを使ってまとめて描画
 	for (auto it = actors.begin(); it != actors.end(); ++it)
 	{
 		(*it)->draw();
@@ -27,6 +29,7 @@ void drawActors(std::vector<Actor*>& actors)
 
 void releaseActors(std::vector<Actor*>& actors)
 {
+	//イテレーターを使ってまとめて削除
 	for (auto it = actors.begin(); it != actors.end(); ++it)
 	{
 		delete (*it);
@@ -36,6 +39,7 @@ void releaseActors(std::vector<Actor*>& actors)
 
 void removeActors(std::vector<Actor*>& actors)
 {
+	//イテレーターを使ってアクティブ状態がfalseのアクターをまとめて削除
 	auto it = actors.begin();
 	while (it != actors.end())
 	{
