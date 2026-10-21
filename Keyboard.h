@@ -8,16 +8,26 @@ public:
 	Keyboard();
 	~Keyboard();
 
+	//キーボードの状態を初期化する関数
 	void initialize();
+	//キーボードの状態を更新する関数
 	void input();
+
+	//キーボードが押されたか判定する関数
 	bool isPressed(BYTE key) const;
+	//キーボードが離されたか判定する関数
 	bool isReleased(BYTE key) const;
+	//キーボードが押されているか判定する関数
 	bool isDown(BYTE key) const;
+	//キーボードが離されているか判定する関数
 	bool isUp(BYTE key) const;
 
 private:
+	//キーボードのキー数
 	static const int KeyNum = 256;
-
+	
+	//キーの状態を保持する配列
 	BYTE m_keyStates[KeyNum];
+	//前回のキーの状態を保持する配列
 	BYTE m_keyOldStates[KeyNum];
 };
