@@ -29,31 +29,41 @@ public:
 	void setSEVolume(float volume);
 
 private:
+	//XAudio2のインスタンスとマスターボイス
 	IXAudio2* pXAudio2 = nullptr;
 	IXAudio2MasteringVoice* pMasterVoice = nullptr;
 
+	//BGM用のソースボイスとデータ
 	IXAudio2SourceVoice* pBGMVoice = nullptr;
 	BYTE* pBGMData = nullptr;
 
+	//音量（0.0f～1.0f）
 	float masterVolume = 1.0f;
 	float bgmVolume = 1.0f;
 	float seVolume = 1.0f;
 
+	//SEキャッシュ用の構造体
 	struct AudioResource
 	{
+		//音声フォーマット情報
 		WAVEFORMATEX wfx;
+		//メモリ上に展開された波形データ
 		BYTE* pAudioData;
+		//波形データのバイト数
 		DWORD audioBytes;
 	};
 
 	//ファイルパスをキーとしたSEキャッシュ本体
 	std::unordered_map<std::wstring, AudioResource> m_seCache;
 
+	// 再生中のSEを管理する構造体
 	struct SoundEffect
 	{
+		// 再生中のSEのソースボイス
 		IXAudio2SourceVoice* pSourceVoice;
 	};
 
+	//多重再生中、再生待機中のSEを管理するリスト
 	std::vector<SoundEffect> activeSEs;
 
 	// 同一SEの連続再生インターバル管理（ミリ秒）
