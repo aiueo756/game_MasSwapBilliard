@@ -136,6 +136,7 @@ void Game::input()
 {
 	//キーボードの入力を受け取る処理
 	m_keyboard.input();
+	//マウスの入力を受け取る処理
 	m_mouse.input();
 }
 
@@ -370,13 +371,20 @@ bool Game::tick(float& deltaTime)
 
 void Game::drawString(const wchar_t* str, const Vector2d& pos, COLORREF color, int fsize)
 {
+	//座標を整数値に変換
 	int x = (int)(std::round(pos.x));
 	int y = (int)(std::round(pos.y));
+	//文字列の長さを取得
 	int len = (int)wcslen(str);
 
+	//背景モードを変更するため、現在のモードを保存しておく
 	int oldMode = GetBkMode(m_backBufferDC);
 	SetBkMode(m_backBufferDC, TRANSPARENT);
+	
+	//テキスト色を変更するため、現在の色を保存しておく
 	COLORREF oldColor = SetTextColor(m_backBufferDC, color);
+	
+	//指定サイズのデフォルトフォントを作成
 	HFONT font = CreateFontW(
 		fsize, 0, 0, 0,
 		FW_NORMAL, FALSE, FALSE, 
@@ -387,9 +395,14 @@ void Game::drawString(const wchar_t* str, const Vector2d& pos, COLORREF color, i
 		FF_DONTCARE,
 		nullptr
 	);
-	HFONT oldFont = (HFONT)SelectObject(m_backBufferDC, font);
-	TextOutW(m_backBufferDC, x, y, str, len);
 
+	//作成したデフォルトフォントをDCに適応
+	HFONT oldFont = (HFONT)SelectObject(m_backBufferDC, font);
+
+	//文字列を描画
+	TextOutW(m_backBufferDC, x, y, str, len);
+	
+	//描画後の状態を復元
 	SelectObject(m_backBufferDC, oldFont);
 	SetBkMode(m_backBufferDC, oldMode);
 	SetTextColor(m_backBufferDC, oldColor);
@@ -398,18 +411,25 @@ void Game::drawString(const wchar_t* str, const Vector2d& pos, COLORREF color, i
 
 void Game::drawString(const wchar_t* str, int num, const Vector2d& pos, COLORREF color, int fsize)
 {
+	//毎フレームメモリ確保をさせないための静的バッファを用意
 	static wchar_t buf[1024];
-	wsprintfW(buf, str, num);
 
+	//文字列を生成
+	swprintf_s(buf, _countof(buf), str, num);
+
+	//生成した文字列を描画
 	drawString(buf, pos, color, fsize);
 }
 
 void Game::drawString(const wchar_t* str, double num, const Vector2d& pos, COLORREF color, int fsize)
 {
-	static wchar_t buf[1024]{};
+	//毎フレームメモリ確保をさせないための静的バッファを用意
+	static wchar_t buf[1024];
 	
+	//文字列に実数を埋め込む
 	swprintf_s(buf, _countof(buf), str, num);
 
+	//生成した文字列を描画
 	drawString(buf, pos, color, fsize);
 }
 
@@ -691,7 +711,7 @@ void Game::drawTriangleRotate(
 	SetGraphicsMode(m_backBufferDC, GM_ADVANCED);
 
 	//ラジアン変換
-	float rad = angleDegrees * 3.14159265f / 180.0f;
+	float rad = deg2rad(angleDegrees);
 
 	//回転行列
 	XFORM xform;
@@ -736,7 +756,7 @@ bool Game::loadImage(const std::wstring& filePath, int& imgWidth, int& imgHeight
 	//キャッシュの中に画像データがあるか確認する
 	auto it = m_imageCache.find(filePath);
 
-	//キャッシュに画像データがなかったら、画像を読み込む
+	//キャッシュにある場合は、保存している画像サイズを返して終了
 	if (it != m_imageCache.end())
 	{
 		//画像の縦幅、横幅のサイズを取得する
@@ -746,19 +766,23 @@ bool Game::loadImage(const std::wstring& filePath, int& imgWidth, int& imgHeight
 		return true;
 	}
 
+	//キャッシュにない場合は、ファイルパスから新しくビットマップを読み込む
 	auto bmp = std::make_unique<Gdiplus::Bitmap>(filePath.c_str());
 	
+	//ビットマップの読み込みに失敗した場合はfalseを返す
 	if (bmp->GetLastStatus() != Gdiplus::Ok) return false;
 
+	//管理用構造体を作成し、画像サイズとビットマップの所有権を入れる
 	GdiPlusImageData img;
-
 	img.width = bmp->GetWidth();
 	img.height = bmp->GetHeight();
 	img.bitmap = std::move(bmp);
 
+	//返す用の画像サイズもここで取得しておく
 	imgWidth = img.width;
 	imgHeight = img.height;
 
+	//今後利用できるようにファイルパスをキーにしてキャッシュに保存する
 	m_imageCache[filePath] = std::move(img);
 
 	return true;
@@ -768,6 +792,7 @@ bool Game::loadImage(const std::wstring& filePath, int& imgWidth, int& imgHeight
 //false : 画像読み込み失敗
 bool Game::loadImage(const std::wstring& filePath)
 {
+	//画像サイズは必要ないので、ダミー変数を用意しておく
 	int dummyW = 0;
 	int dummyH = 0;
 
@@ -777,14 +802,20 @@ bool Game::loadImage(const std::wstring& filePath)
 
 void Game::releaseImage(GdiPlusImageData& imgData)
 {
+	//Gdiplusのビットマップリソースを解放する
 	imgData.bitmap.reset();
+
+	//保存していた画像サイズも0にする
 	imgData.width = 0;
 	imgData.height = 0;
 }
 
 void Game::releaseImage(const std::wstring& filePath)
 {
+	//キャッシュから画像データを探す
 	auto it = m_imageCache.find(filePath);
+
+	//見つかった場合は、画像データを解放してキャッシュから削除する
 	if (it != m_imageCache.end())
 	{
 		m_imageCache.erase(it);
@@ -1101,18 +1132,26 @@ bool Game::draw9SliceImageWithTint(
 )
 {
 	if (!m_graphics) return false;
-
+	
+	//キャッシュから画像データを探す
 	auto it = m_imageCache.find(filePath);
+	//キャッシュにない場合は自動でロードする
 	if (it == m_imageCache.end())
 	{
+		//ロードに失敗した場合はfalseを返す
 		if (!loadImage(filePath)) return false;
+		//ロードしたら、もう一度探す
 		it = m_imageCache.find(filePath);
 	}
+	
+	//キャッシュにない、またはビットマップが無効な場合は描画失敗
 	if (it == m_imageCache.end() || !it->second.bitmap) return false;
 
+	//画像サイズを取得
 	const int imgW = it->second.width;
 	const int imgH = it->second.height;
 
+	//描画先の座標とサイズを整数に変換
 	const INT dx = static_cast<INT>(std::round(box.pos.x));
 	const INT dy = static_cast<INT>(std::round(box.pos.y));
 	const INT dw = static_cast<INT>(std::round(box.width));
@@ -1120,6 +1159,7 @@ bool Game::draw9SliceImageWithTint(
 	const INT cw = cornerSize;
 	const INT ch = cornerSize;
 
+	//中央部のサイズを計算
 	const INT sw_mid = imgW - cw * 2;
 	const INT sh_mid = imgH - ch * 2;
 	const INT dw_mid = dw - cw * 2;
@@ -1131,6 +1171,7 @@ bool Game::draw9SliceImageWithTint(
 	float b = GetBValue(tintColor) / 255.0f;
 	float a = alpha / 255.0f;
 
+	//カラーマトリックスを作成
 	Gdiplus::ColorMatrix colorMatrix = {
 		0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
 		0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
@@ -1139,14 +1180,19 @@ bool Game::draw9SliceImageWithTint(
 		r,    g,    b,    0.0f, 1.0f   //色はtintColorで塗りつぶす
 	};
 
+	//ImageAttributesにカラーマトリックスを設定
 	Gdiplus::ImageAttributes imageAttr;
 	imageAttr.SetColorMatrix(&colorMatrix);
 
+	//描画前の補間モードとピクセルオフセットモードを保存
 	const Gdiplus::InterpolationMode oldInterpolationMode = m_graphics->GetInterpolationMode();
 	const Gdiplus::PixelOffsetMode oldPixelOffsetMode = m_graphics->GetPixelOffsetMode();
+	
+	//描画時の補間モードとピクセルオフセットモードを設定
 	m_graphics->SetInterpolationMode(Gdiplus::InterpolationModeNearestNeighbor);
 	m_graphics->SetPixelOffsetMode(Gdiplus::PixelOffsetModeHalf);
 
+	//9スライスの各パッチの情報を定義
 	struct Patch { INT sx, sy, sw, sh, dx, dy, dw, dh; };
 	Patch patches[9] = {
 		{ 0, 0, cw, ch,                      dx, dy, cw, ch },
@@ -1160,8 +1206,10 @@ bool Game::draw9SliceImageWithTint(
 		{ imgW - cw, imgH - ch, cw, ch,      dx + dw - cw, dy + dh - ch, cw, ch }
 	};
 
+	//9つのパッチを描画
 	for (int i = 0; i < 9; ++i)
 	{
+		//描画幅や高さが0以下のパッチはスキップ（ボタンが小さすぎる場合のエラー回避）
 		if (patches[i].dw <= 0 || patches[i].dh <= 0 || patches[i].sw <= 0 || patches[i].sh <= 0) continue;
 
 		//ImageAttributesを適用して描画
@@ -1174,8 +1222,10 @@ bool Game::draw9SliceImageWithTint(
 		);
 	}
 
+	//描画後に元の補間モードとピクセルオフセットモードを復元
 	m_graphics->SetInterpolationMode(oldInterpolationMode);
 	m_graphics->SetPixelOffsetMode(oldPixelOffsetMode);
+
 	return true;
 }
 
@@ -1183,13 +1233,16 @@ bool Game::draw9SliceImageWithTint(
 //false : フォント読み込み失敗
 bool Game::loadCustomFont(const std::wstring& fontFilePath)
 {
-	//Gdiplus用のコレクションにフォントを追加
+	//フォントコレクションが有効な場合のみ追加処理を行う
 	if (m_fontCollection)
 	{
+		//Gdiplus用のコレクションにフォントを追加
 		Gdiplus::Status status = m_fontCollection->AddFontFile(fontFilePath.c_str());
 
+		//追加に成功した場合はtrueを返す
 		if (status == Gdiplus::Ok) return true;
 	}
+
 	return false;
 }
 
@@ -1292,6 +1345,7 @@ void Game::drawButton(Button& btn,bool is9Slice,int cornerSize)
 		}
 		else
 		{
+			//9スライス描画
 			draw9SliceImage(btn.imgPath, btn.box, cornerSize);
 
 			//ホバー状態なら、画像の上から半透明の矩形を被せて色を加算する
@@ -1393,12 +1447,15 @@ void Game::drawButtons(Button* btns, int buttonNum,bool is9Slice,int cornerSize)
 //false : セーブデータ読み込み失敗
 bool Game::loadSaveData(const std::wstring& filePath)
 {
+	//ステージのクリア状況を初期化
 	m_stageProgress.clear();
+
 	std::ifstream file(filePath);
 
 	//ファイルが存在しない場合は何もしない
 	if (!file.is_open()) return false;
 
+	//CSV形式で読み込む
 	std::string line;
 	while (std::getline(file, line))
 	{
