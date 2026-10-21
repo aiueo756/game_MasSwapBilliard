@@ -35,12 +35,12 @@ public:
 	void unloadSECache(const wchar_t* filePath);
 private:
 	//XAudio2のインスタンスとマスターボイス
-	IXAudio2* pXAudio2 = nullptr;
-	IXAudio2MasteringVoice* pMasterVoice = nullptr;
+	IXAudio2* pXAudio2;
+	IXAudio2MasteringVoice* pMasterVoice;
 
 	//BGM用のソースボイスとデータ
-	IXAudio2SourceVoice* pBGMVoice = nullptr;
-	BYTE* pBGMData = nullptr;
+	IXAudio2SourceVoice* pBGMVoice;
+	BYTE* pBGMData;
 
 	//音量（0.0f～1.0f）
 	float masterVolume = 1.0f;

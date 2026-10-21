@@ -2,6 +2,7 @@
 
 Keyboard::Keyboard()
 {
+	//Gameクラスのコンストラクタで初期化するが、念のためここでも初期化する
 	initialize();
 }
 
@@ -11,12 +12,14 @@ Keyboard::~Keyboard()
 
 void Keyboard::initialize()
 {
+	//キー入力状態のバッファを0に初期化
 	memset(m_keyStates, 0, KeyNum * sizeof(BYTE));
 	memset(m_keyOldStates, 0, KeyNum * sizeof(BYTE));
 }
 
 void Keyboard::input()
 {
+	//前回のキー入力状態を保存
 	memcpy(m_keyOldStates, m_keyStates, KeyNum * sizeof(BYTE));
 	
 	//すべてのキーの状態を毎フレーム調べる
@@ -40,6 +43,7 @@ void Keyboard::input()
 //false : 指定したキーが動作していない
 bool Keyboard::isPressed(BYTE key)const
 {
+	//前回は押されていなくて、今回は押されている場合にtrueを返す
 	if (m_keyOldStates[key] & 0x80) return false;
 	if (m_keyStates[key] & 0x80) return true;
 	return false;
@@ -49,6 +53,7 @@ bool Keyboard::isPressed(BYTE key)const
 //false : 指定したキーが動作していない
 bool Keyboard::isReleased(BYTE key)const
 {
+	//前回は押されていて、今回は押されていない場合にtrueを返す
 	if (m_keyStates[key] & 0x80) return false;
 	if (m_keyOldStates[key] & 0x80) return true;
 	return false;
@@ -58,6 +63,7 @@ bool Keyboard::isReleased(BYTE key)const
 //false : 指定したキーが動作していない
 bool Keyboard::isDown(BYTE key)const
 {
+	//指定したキーが押されている場合にtrueを返す
 	if (m_keyStates[key] & 0x80) return true;
 	return false;
 }
@@ -67,5 +73,6 @@ bool Keyboard::isDown(BYTE key)const
 bool Keyboard::isUp(BYTE key)const
 {
 	if (m_keyStates[key] & 0x80) return false;
+	//指定したキーが押されていない場合にtrueを返す
 	return true;
 }

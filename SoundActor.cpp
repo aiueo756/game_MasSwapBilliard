@@ -1,6 +1,13 @@
 ﻿#include "SoundActor.h"
 
 SoundActor::SoundActor()
+	: pXAudio2(nullptr)
+	, pMasterVoice(nullptr)
+	, pBGMVoice(nullptr)
+	, pBGMData(nullptr)
+	, m_seCache()
+	, activeSEs()
+	, m_lastPlayTimes()
 {
 	//COMの初期化とXAudio2のセットアップ
 	HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
