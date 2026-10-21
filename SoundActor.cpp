@@ -20,28 +20,8 @@ SoundActor::~SoundActor()
 	//BGMを止める
 	stopBGM();
 
-	//再生中のSEを停止、破棄
-	for (auto& se : activeSEs)
-	{
-		if (se.pSourceVoice)
-		{
-			//※m_seCacheでメモリを持っているから、ここではdeleteを行わないようにする
-			se.pSourceVoice->Stop(0);
-			se.pSourceVoice->DestroyVoice();
-		}
-	}
-	activeSEs.clear();
-
-	//SEキャッシュを解放する
-	for (auto& pair : m_seCache)
-	{
-		if (pair.second.pAudioData)
-		{
-			delete[] pair.second.pAudioData;
-			pair.second.pAudioData = nullptr;
-		}
-	}
-	m_seCache.clear();
+	//キャッシュにあるSEデータをすべて削除
+	clearSECache();
 
 	if (pMasterVoice) pMasterVoice->DestroyVoice();
 	if (pXAudio2) pXAudio2->Release();
@@ -176,7 +156,8 @@ void SoundActor::playSE(const wchar_t* filePath)
 	if (m_lastPlayTimes.find(pathStr) != m_lastPlayTimes.end())
 	{
 		auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_lastPlayTimes[pathStr]).count();
-		if (duration < 30) //30ms以内の同一SEは再生しない
+		//30ms以内の同一SEは再生しない
+		if (duration < 30) 
 		{
 			return;
 		}
@@ -209,7 +190,7 @@ void SoundActor::playSE(const wchar_t* filePath)
 		pSourceVoice->Start(0);
 
 		//管理リストに登録（後で自動解放するため）
-		SoundEffect se = { pSourceVoice };
+		SoundEffect se = { pSourceVoice,pathStr };
 		activeSEs.push_back(se);
 	}
 }
@@ -247,6 +228,88 @@ void SoundActor::setSEVolume(float volume)
 			se.pSourceVoice->SetVolume(seVolume);
 		}
 	}
+}
+
+void SoundActor::clearSECache()
+{
+	//メモリ参照の安全を確保するために再生中のSEをすべて停止・破棄する
+	for (auto& se : activeSEs)
+	{
+		if (se.pSourceVoice)
+		{
+			//※m_seCacheでメモリを持っているから、ここではdeleteを行わないようにする
+			se.pSourceVoice->Stop(0);
+			se.pSourceVoice->DestroyVoice();
+		}
+	}
+	activeSEs.clear();
+
+	//キャッシュに保存されているSEデータを解放
+	for (auto& pair : m_seCache)
+	{
+		if (pair.second.pAudioData)
+		{
+			delete[] pair.second.pAudioData;
+			pair.second.pAudioData = nullptr;
+		}
+	}
+	m_seCache.clear();
+
+	//連続再生防止用の記録を削除
+	m_lastPlayTimes.clear();
+}
+
+void SoundActor::unloadSECache(const wchar_t* filePath)
+{
+	//パスの指定が無かったらreturn 
+	if (!filePath) return;
+
+	std::wstring pathStr(filePath);
+
+	//キャッシュに指定したSEデータが存在するか確認
+	auto cacheIt = m_seCache.find(pathStr);
+	if (cacheIt == m_seCache.end())
+	{
+		//存在しない場合はreturn
+		return;
+	}
+
+	//指定したSEが再生中なら停止・破棄する
+	auto voiceIt = activeSEs.begin();
+	while (voiceIt != activeSEs.end())
+	{
+		//指定したSEを発見したら
+		if (voiceIt->filePath == pathStr)
+		{
+			//SEが再生中なら
+			if (voiceIt->pSourceVoice)
+			{
+				//SEを停止して・破棄する
+				voiceIt->pSourceVoice->Stop(0);
+				voiceIt->pSourceVoice->DestroyVoice();
+			}
+			voiceIt = activeSEs.erase(voiceIt);
+		}
+		//指定したSEを発見できなかったら
+		else
+		{
+			//次のSEを調べる
+			++voiceIt;
+		}
+	}
+
+	//キャッス内の指定したSEデータを削除する
+	if (cacheIt->second.pAudioData)
+	{
+		delete[] cacheIt->second.pAudioData;
+		cacheIt->second.pAudioData = nullptr;
+	}
+
+	//キャッシュマップから除外
+	m_seCache.erase(cacheIt);
+
+	//連続再生防止用の記録を削除
+	m_lastPlayTimes.erase(pathStr);
 }
 
 void SoundActor::clearFinishedSE()

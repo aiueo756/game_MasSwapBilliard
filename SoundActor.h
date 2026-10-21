@@ -28,6 +28,11 @@ public:
 	void setBGMVolume(float volume);
 	void setSEVolume(float volume);
 
+	//キャッシュに保存したSEデータをまとめて削除する関数（シーンの切り替わりの際に使う用）
+	void clearSECache();
+
+	//キャッシュから指定したSEデータを削除する関数
+	void unloadSECache(const wchar_t* filePath);
 private:
 	//XAudio2のインスタンスとマスターボイス
 	IXAudio2* pXAudio2 = nullptr;
@@ -61,6 +66,7 @@ private:
 	{
 		// 再生中のSEのソースボイス
 		IXAudio2SourceVoice* pSourceVoice;
+		std::wstring filePath;
 	};
 
 	//多重再生中、再生待機中のSEを管理するリスト
