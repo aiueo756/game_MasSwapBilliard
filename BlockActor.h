@@ -23,8 +23,11 @@ public:
 	}
 
 private:
+	//ブロックの幅と高さ
 	float m_width;
 	float m_height;
+
+	//ブロックの塗りつぶし色と枠線色
 	COLORREF m_fillColor;
 	COLORREF m_penColor;
 };

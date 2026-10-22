@@ -20,6 +20,6 @@ protected:
 	//速度
 	Vector2d m_vel;
 
-	//画像データが読み込めているか
+	//画像データの有効状態
 	bool m_enabled;
 };

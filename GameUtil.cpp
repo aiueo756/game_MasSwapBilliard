@@ -103,6 +103,7 @@ bool detectCircleToSegmentCollision(const Circle& c, const Segment& seg)
 	return false;
 }
 
+//重なり面積を基準円の面積で割った割合を返す
 float detectCircleOverlapPercent(const Circle& c1, const Circle& c2, bool baseOnSmaller)
 {
 	float r1 = c1.radius;
@@ -151,15 +152,21 @@ float detectCircleOverlapPercent(const Circle& c1, const Circle& c2, bool baseOn
 		overlapArea = term1 + term2;
 	}
 
-	//基準とする円の面積
+	//基準円の半径を決定（小さい方の円を基準にするかどうか）
 	float baseRadius = baseOnSmaller ? (std::min)(r1, r2) : r1;
+
+	//基準円の面積を計算
 	float baseArea = static_cast<float>(PI) * baseRadius * baseRadius;
 
+	//基準円の面積が0以下だと円として存在できないため0.0fを返す
 	if (baseArea <= 0.0f) return 0.0f;
 
+	//重なり面積を基準円の面積で割って、0.0f～1.0fにクランプして返す
 	return std::clamp(overlapArea / baseArea, 0.0f, 1.0f);
 }
 
+//true : 衝突している
+//false : 衝突していない
 bool intersectRayCircle(
 	const Vector2d& rayOrigin, 
 	const Vector2d& rayDir,
@@ -193,6 +200,8 @@ bool intersectRayCircle(
 	return true;
 }
 
+//true : 衝突している
+//false : 衝突していない
 bool intersectRayAABB(
 	const Vector2d& rayOrigin,
 	const Vector2d& rayDir, 
@@ -212,7 +221,8 @@ bool intersectRayAABB(
 	Vector2d bestNormal = ZeroVec2d;
 
 	//垂直面（レイが右に進むなら左辺、左に進むなら右辺をチェック）
-	if (rayDir.x > 0.0f) //右向き -> 左辺に衝突
+	//右向き -> 左辺に衝突
+	if (rayDir.x > 0.0f) 
 	{
 		float t = (minX - rayOrigin.x) / rayDir.x;
 		if (t > 0.001f)
@@ -283,6 +293,8 @@ bool intersectRayAABB(
 	return false;
 }
 
+//true : 衝突している
+//false : 衝突していない
 bool intersectRayRoundedBox(
 	const Vector2d& rayOrigin,
 	const Vector2d& rayDir,
@@ -382,6 +394,7 @@ bool intersectRayRoundedBox(
 		}
 	}
 
+	//衝突があった場合は距離と法線を出力
 	if (hit) 
 	{
 		outDist = minDist;
@@ -394,11 +407,13 @@ bool intersectRayRoundedBox(
 
 void separateBoxToSegments(const Box& rect, Segment& left, Segment& right, Segment& top, Segment& bottom)
 {
+	//矩形の4頂点を求める
 	Vector2d p1 = rect.pos;
 	Vector2d p2 = rect.pos + Vector2d(rect.width, 0.0f);
 	Vector2d p3 = rect.pos + Vector2d(0.0f, rect.height);
 	Vector2d p4 = rect.pos + Vector2d(rect.width, rect.height);
 
+	//矩形の4辺を線分として出力する
 	left = Segment(p1, p3);
 	right = Segment(p2, p4);
 	top = Segment(p1, p2);
