@@ -38,7 +38,7 @@ protected:
 	//回転軸
 	Vector2d m_pivot;
 
-	//オフセット座標
+	//オフセット（画像の中心を座標に合わせるときに使う）
 	Vector2d m_offset;
 	
 	//描画の補間モード
