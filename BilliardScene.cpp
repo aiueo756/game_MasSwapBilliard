@@ -2093,7 +2093,7 @@ bool BilliardScene::loadStageFromCSV(const std::wstring& filePath)
 
 				case 9:
 				{
-					//的球（濃い赤色）を生成
+					//的球（黄色のライン）を生成
 					BallActor* ball = new BallActor(
 						this, 
 						L"src\\ball_09_64x64.png", 
