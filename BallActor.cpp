@@ -153,10 +153,10 @@ void BallActor::draw()
 	//画像パスが空欄のとき、画像を描画しない
 	if (!m_imgPath.empty())
 	{
-		// 画像(64px)の内側にある球体実寸(60px)を当たり判定直径(m_radius * 2)に合わせる係数		
+		//画像(64px)の内側にある球体実寸(60px)を当たり判定直径(m_radius * 2)に合わせる係数		
 		constexpr float BALL_SCALE = 64.0f / 60.0f;
 
-		// 描画する画像全体のサイズと、中心合わせのオフセット
+		//描画する画像全体のサイズと、中心合わせのオフセット
 		float drawSize = m_radius * 2.0f * BALL_SCALE;
 		float halfSize = drawSize * 0.5f;
 
@@ -195,10 +195,11 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 		dis = 1.0f;
 	}
 
+	//各座標を正規化し、方向として扱いやすくする
 	float nx = dx / dis;
 	float ny = dy / dis;
 
-	//物理的な完全位置補正（めり込みを100%解消）
+	//物理的な完全位置補正（めり込み問題を解消するため）
 	float overlap = c1.radius + c2.radius - dis;
 	if (overlap > 0.0f)
 	{
@@ -298,7 +299,7 @@ bool BallActor::impactBlock(BlockActor* block)
 		}
 		else
 		{
-			//※万が一ボールが完全に壁にめり込んだ場合のフェイルセーフ
+			//万が一ボールが完全に壁にめり込んだ場合のフェイルセーフ
 			float distLeft = m_pos.x - rect.pos.x;
 			float distRight = (rect.pos.x + rect.width) - m_pos.x;
 			float distTop = m_pos.y - rect.pos.y;
@@ -324,6 +325,8 @@ bool BallActor::impactBlock(BlockActor* block)
 		{
 			//反発係数
 			const float restitution = 0.8f; 
+
+			//反発係数に応じた速度を代入
 			m_vel.x = m_vel.x - (1.0f + restitution) * vn * normal.x;
 			m_vel.y = m_vel.y - (1.0f + restitution) * vn * normal.y;
 		}
