@@ -50,6 +50,7 @@ Scene::~Scene()
     }
 }
 
+//現在のプロセスにおけるCPU使用率を返す
 double Scene::getProcessCPUPercent()
 {
     FILETIME creationTime{};
@@ -116,6 +117,7 @@ double Scene::getProcessCPUPercent()
     return usage;
 }
 
+//現在のプロセスにおけるGPUエンジンの使用率を返す
 double Scene::getProcessGPUPercent()
 {
 	//初期化していない、初期化失敗の場合は0を返す
@@ -156,6 +158,7 @@ double Scene::getProcessGPUPercent()
     return (std::clamp)(maximumUsage, 0.0, 100.0);
 }
 
+//現在のプロセスのメモリ使用量（MB）を返す
 double Scene::getProcessMemoryMB()
 {
 	//現在のプロセスのメモリ使用量を取得
@@ -172,6 +175,7 @@ double Scene::getProcessMemoryMB()
 	return static_cast<double>(memoryInfo.WorkingSetSize) / (1024.0 * 1024.0);
 }
 
+//FILETIME型の時間を64ビット符号なし整数に変換した値を返す
 ULONGLONG Scene::fileTimeToUInt64(const FILETIME& time)
 {
 	ULARGE_INTEGER value{};
@@ -181,6 +185,8 @@ ULONGLONG Scene::fileTimeToUInt64(const FILETIME& time)
 	return value.QuadPart;
 }
 
+//true : GPUカウントの初期化成功
+//false : GPUカウントの初期化失敗
 bool Scene::gpuInitialize()
 {
 	//すでに初期化済みの場合は何もしない
