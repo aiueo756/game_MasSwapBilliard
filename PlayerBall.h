@@ -32,6 +32,8 @@ public:
 	{ 
 		m_ballState = ballState; 
 		m_initialBallState = ballState;
+
+		adaptBallState();
 	}
 
 	//ボールステータスを変更する関数
