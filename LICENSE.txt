@@ -1,36 +1,60 @@
 ゲームに使用した素材一覧
 
+
 ///////////////////////////////////////////////////
 外部からの音声
 ///////////////////////////////////////////////////
-・午後の窓、コーヒーの香り.mp3（音声）
+・午後の窓、コーヒーの香り.mp3（BGM）
 変更後の名称：BGM.wav
 配布サイトの名称：DOVA-SYNDROME
-URL：https://dova-s.jp/bgm/detail/20431
+サイトのURL：https://dova-s.jp/bgm/detail/20431
 制作者：のる
 利用規約URL：https://dova-s.jp/contents/terms
-利用規約：配布サイトのDOVA-SYNDROMEの利用規約に準じる
+利用規約：配布サイトの利用規約に準じる
 クレジット表記：任意
 
-・ビリヤードの球同士が衝突.mp3（音声）
+・Just_Breathe.mp3（BGM）
+配布サイトの名称：OpenTracks
+サイトのURL：https://opentracks.com/bgm/detail/23148
+制作者：くれっぷ
+利用規約URL：https://opentracks.com/help/articles/terms/
+利用規約：配布サイトの利用規約に準じる
+クレジット表記：任意
+
+・ビリヤードの球同士が衝突.mp3（効果音）
 変更後の名称：ボール衝突音.wav
 配布サイトの名称：効果音ラボ
-URL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%93%E3%83%AA%E3%83%A4%E3%83%BC%E3%83%89
+サイトのURL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%93%E3%83%AA%E3%83%A4%E3%83%BC%E3%83%89
 制作者：killy
 利用規約URL：https://soundeffect-lab.info/agreement/
-利用規約：配布サイトの効果音ラボの利用規約に準じる
+利用規約：配布サイトの利用規約に準じる
 クレジット表記：任意
 
-・ビリヤードでポケットする１.mp3（音声）
+・ビリヤードでポケットする１.mp3（効果音）
 変更後の名称：ボールがポケットに入る音.wav
 配布サイトの名称：効果音ラボ
-URL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%93%E3%83%AA%E3%83%A4%E3%83%BC%E3%83%89
+サイトのURL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%93%E3%83%AA%E3%83%A4%E3%83%BC%E3%83%89
 制作者：killy
 利用規約URL：https://soundeffect-lab.info/agreement/
-利用規約：配布サイトの効果音ラボの利用規約に準じる
+利用規約：配布サイトの利用規約に準じる
 クレジット表記：任意
 
-・
+・ナイフを投げる.mp3（効果音）
+配布サイトの名称：効果音ラボ
+サイトのURL：https://soundeffect-lab.info/sound/search.php?s=%E3%83%8A%E3%82%A4%E3%83%95%E3%82%92%E6%8A%95%E3%81%92%E3%82%8B
+制作者：killy
+利用規約URL：https://opentracks.com/help/articles/terms/
+利用規約：配布サイトの利用規約に準じる
+クレジット表記：任意
+
+・タップ音.mp3（効果音）
+配布サイトの名称：OpenTracks
+サイトのURL：https://opentracks.com/se/detail/1457
+制作者：NarulIDEA
+利用規約URL：https://opentracks.com/help/articles/terms/
+利用規約：配布サイトの利用規約に準じる
+クレジット表記：任意
+
 
 ///////////////////////////////////////////////////
 AI生成画像
@@ -67,14 +91,17 @@ AI生成画像
 ・title_BG_480x740.png（画像）
 ・star_achievement_512x512.png（画像）
 ・star_not_achieved_512x512.png（画像）
+・billiard_BG_480x740.png（画像）
 使用AI：Gemini
 Google利用規約URL：https://policies.google.com/terms?hl=ja
 Google生成AIの追加利用規約URL：https://policies.google.com/terms/generative-ai?hl=ja
 生成AIの禁止事項ポリシーURL:https://policies.google.com/terms/generative-ai/use-policy?hl=ja
 
+
 ///////////////////////////////////////////////////
 自作画像
 ///////////////////////////////////////////////////
+・arrow_right_white_64x64.png（画像）
 ・explanation_image1_480x740.png（画像）
 ・explanation_image2_480x740.png（画像）
 ・explanation_image3_480x740.png（画像）
@@ -85,6 +112,7 @@ Google生成AIの追加利用規約URL：https://policies.google.com/terms/gener
 ・explanation_image8_480x740.png（画像）
 ・explanation_image9_480x740.png（画像）
 ・explanation_image10_480x740.png（画像）
+
 
 ///////////////////////////////////////////////////
 外部からの画像
@@ -98,9 +126,7 @@ Google生成AIの追加利用規約URL：https://policies.google.com/terms/gener
 ・button_home_128x128.png（画像）
 ・button_nextStage_128x128.png（画像）
 ・button_restart_128x128.png（画像）
+配布サイトの名称：Kenney
+サイトのURL：https://kenney.nl/assets/ui-pack
 利用規約URL：https://kenney.nl/support
 利用規約：すべてのゲームアセットはパブリックドメインライセンス
-
-・billiard_BG_480x740.png（画像）
-利用規約URL：
-利用規約：
