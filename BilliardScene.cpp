@@ -1213,11 +1213,12 @@ void BilliardScene::draw()
 				if (prevAlpha < 255.0f && currentAlpha >= 255.0f)
 				{
 					m_sound.setSEVolume(0.3f);
-					m_sound.playSE(L"src\\刀を構える.wav");
+					m_sound.playSE(L"src\\タップ音.wav");
 				}
 			};
 
-			float fadeinSpeed = 8.0f;		//フェードイン速度
+			//フェードイン速度
+			float fadeinSpeed = 8.0f;		
 
 			//1つ目の星のアルファ値を保存
 			float prevImageAlpha0 = m_starImageAlpha[0];
