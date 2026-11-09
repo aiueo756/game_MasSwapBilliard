@@ -8,7 +8,7 @@ Mouse::Mouse()
 	, screenWidth(0)
 	, screenHeight(0)
 {
-	//マウスクラスではGameクラスのコンストラクタでm_hwndを
+	//MouseクラスではGameクラスのコンストラクタでm_hwndを
 	//引数にinitialize()を呼んでもらう必要があるため、ここでは初期化しない
 }
 
@@ -30,17 +30,25 @@ void Mouse::input()
 	//前回のボタン入力状態を保存
 	memcpy(m_keyOldStates, m_keyStates, KeyNum * sizeof(SHORT));
 
+	if (GetForegroundWindow() != m_hwnd)
+	{
+		//ウィンドウがアクティブでない場合は、すべてのボタンを離された状態にする
+		memset(m_keyStates, 0, KeyNum * sizeof(SHORT));
+		return;
+	}
+	else
+	{
+		//クライアント領域でのマウス座標を取得
+		POINT p;
+		GetCursorPos(&p);
+		ScreenToClient(m_hwnd, &p);
+		m_pos = Vector2d((float)p.x, (float)p.y);
+	}
 	//すべてのマウスボタンの状態を毎フレーム調べる
 	for (int i = 0; i < KeyNum; ++i)
 	{
 		m_keyStates[i] = GetAsyncKeyState(VK_Keys[i]);
 	}
-
-	//マウスのクライアント領域座標を取得
-	POINT p;
-	GetCursorPos(&p);
-	ScreenToClient(m_hwnd, &p);
-	m_pos = Vector2d((float)p.x, (float)p.y);
 }
 
 //true : 正常にインデックスを取得できた

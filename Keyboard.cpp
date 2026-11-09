@@ -1,17 +1,22 @@
 #include "Keyboard.h"
 
 Keyboard::Keyboard()
+	: m_hwnd(nullptr)
+	, m_keyStates{ 0 }
+	, m_keyOldStates{ 0 }
 {
-	//Gameクラスのコンストラクタで初期化するが、念のためここでも初期化する
-	initialize();
+	//KeyboardクラスではGameクラスのコンストラクタでm_hwndを
+	//引数にinitialize()を呼んでもらう必要があるため、ここでは初期化しない
 }
 
 Keyboard::~Keyboard()
 {
 }
 
-void Keyboard::initialize()
+void Keyboard::initialize(HWND hwnd)
 {
+	m_hwnd = hwnd;
+
 	//キー入力状態のバッファを0に初期化
 	memset(m_keyStates, 0, KeyNum * sizeof(BYTE));
 	memset(m_keyOldStates, 0, KeyNum * sizeof(BYTE));
@@ -22,6 +27,13 @@ void Keyboard::input()
 	//前回のキー入力状態を保存
 	memcpy(m_keyOldStates, m_keyStates, KeyNum * sizeof(BYTE));
 	
+	if (GetForegroundWindow() != m_hwnd)
+	{
+		//ウィンドウがアクティブでない場合は、すべてのキーを離された状態にする
+		memset(m_keyStates, 0, KeyNum * sizeof(BYTE));
+		return;
+	}
+
 	//すべてのキーの状態を毎フレーム調べる
 	for (int i = 0; i < KeyNum; ++i)
 	{

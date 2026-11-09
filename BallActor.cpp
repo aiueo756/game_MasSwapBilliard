@@ -227,7 +227,7 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 	//ボールが停止または微小速度のとき（vn が 0 付近）
 	if (std::abs(vn) <= 5.0f)
 	{
-		//めり込み量に応じた「押し出し速度（ピクセル/秒）」を付与して物理的に引き離す
+		//めり込み量に応じた押し出し速度（ピクセル/秒）を付与して物理的に引き離す
 		float separationSpeed = (std::max)(overlap * 30.0f, 15.0f);
 
 		b1->m_vel.x -= nx * separationSpeed;
@@ -324,7 +324,12 @@ bool BallActor::impactBlock(BlockActor* block)
 		if (vn < 0.0f)
 		{
 			//反発係数
-			const float restitution = 0.8f; 
+			float restitution = 0.8f;
+
+			//球の重さに応じて反射の強さを変える（重い球ほど反射しにくい）
+			restitution -= m_mass * 0.1f;
+			//反発係数が0未満にならないように制限する
+			restitution = (std::max)(0.0f, restitution);
 
 			//反発係数に応じた速度を代入
 			m_vel.x = m_vel.x - (1.0f + restitution) * vn * normal.x;

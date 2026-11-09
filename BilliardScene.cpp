@@ -1831,7 +1831,7 @@ void BilliardScene::setupStage(int stageIndex)
 		//最終ステージには、次のステージに移行するボタンが必要ないので削除する
 		gameClearBtn.clear();
 
-		//新しくステージ選択に戻るボタンとステージをリスタートするボタンを作る
+		//新しくステージ選択に戻るボタンとリスタートボタンを作る
 		gameClearBtn.emplace_back(
 			Button(Box(Vector2d(140.0f, 440.0f), 80.0f, 80.0f),
 				Text(24, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L""),

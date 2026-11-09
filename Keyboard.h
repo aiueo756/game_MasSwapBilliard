@@ -9,7 +9,7 @@ public:
 	~Keyboard();
 
 	//キーボードの状態を初期化する関数
-	void initialize();
+	void initialize(HWND hwnd);
 	//キーボードの状態を更新する関数
 	void input();
 
@@ -23,6 +23,9 @@ public:
 	bool isUp(BYTE key) const;
 
 private:
+	//ウィンドウハンドル
+	HWND m_hwnd;	
+
 	//キーボードのキー数
 	static const int KeyNum = 256;
 	

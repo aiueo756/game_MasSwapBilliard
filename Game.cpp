@@ -101,7 +101,7 @@ void Game::initialize(HWND hwnd, int width, int height)
 	QueryPerformanceCounter(&m_startTime);
 
 	//キーボードの初期化
-	m_keyboard.initialize();
+	m_keyboard.initialize(m_hwnd);
 
 	//マウスの初期化
 	m_mouse.initialize(m_hwnd);
