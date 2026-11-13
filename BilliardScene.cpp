@@ -703,16 +703,29 @@ void BilliardScene::update(float deltaTime)
 				//ショット力を調節
 				if (keyboard.isDown(VK_SPACE))
 				{
+					//前のショット力を保存しておく
+					float prevPower = m_player->m_hitPowerPercent;
+
+					//毎フレームショット力を足す
 					m_player->m_hitPowerPercent += 0.5f * deltaTime;
-					if (m_player->m_hitPowerPercent > 1.0f)
+
+					//ショット力が最大限たまった場合
+					if (prevPower < 1.0f && m_player->m_hitPowerPercent >= 1.0f)
+					{
+						//効果音を鳴らす
+						m_sound.setSEVolume(0.4f);
+						m_sound.playSE(L"src\\タップ音.wav");
+					}
+
+					//ショット力が最大限を超えた場合、ショット力をリセットする
+					//※1.0fで最大ショット力だが、少し余裕を持たせておくことでプレイヤーが遊びやすいようにしておく
+					if (m_player->m_hitPowerPercent > 1.15f)
 					{
 						m_player->m_hitPowerPercent = 0.2f;
 					}
 				}
 				if (keyboard.isReleased(VK_SPACE))
 				{
-					if (m_player->m_hitPowerPercent >= 0.9f) m_player->m_hitPowerPercent = 1.0f;
-
 					//プレイヤー（手球）に速度与える
 					m_player->setVel(unitVecAngle(deg2rad(m_player->m_hitAngleDeg)) * 1100.0f * m_player->m_hitPowerPercent);
 
@@ -1165,7 +1178,6 @@ void BilliardScene::draw()
 				3, true
 			);
 		}
-		
 
 		//ショット力に応じた色の計算
 		float power = (std::clamp)(m_player->m_hitPowerPercent, 0.0f, 1.0f);
@@ -1188,7 +1200,7 @@ void BilliardScene::draw()
 
 		//現在のショット力を示す円を描画
 		m_game->drawCircle(
-			Circle(p.pos, 30.0f * m_player->m_hitPowerPercent),
+			Circle(p.pos, 30.0f * power),
 			powerColor, 200,
 			RGB(180, 180, 180), 100,
 			0, true
