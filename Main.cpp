@@ -107,12 +107,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wparam, LPARAM lparam)
 		PostQuitMessage(0);
 		return 0;
 	case WM_KEYDOWN:
-		switch (wparam)
-		{
-		/*case VK_ESCAPE:
-			DestroyWindow(hwnd);
-			return 0;*/
-		}
+		break;
+
+	default:
 		break;
 	}
 

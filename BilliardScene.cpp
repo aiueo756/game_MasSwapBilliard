@@ -442,6 +442,7 @@ BilliardScene::BilliardScene(class Game* game)
 	m_sound.loadSE(L"src\\ボールがポケットに入る音.wav");
 	m_sound.loadSE(L"src\\ボール衝突音.wav");
 	m_sound.loadSE(L"src\\ナイフを投げる.wav");
+	m_sound.loadSE(L"src\\タップ音.wav");
 
 	//ポーズボタン
 	pauseBtn.emplace_back(
@@ -710,7 +711,7 @@ void BilliardScene::update(float deltaTime)
 					m_player->m_hitPowerPercent += 0.5f * deltaTime;
 
 					//ショット力が最大限たまった場合
-					if (prevPower < 1.0f && m_player->m_hitPowerPercent >= 1.0f)
+					if (prevPower < 0.9f && m_player->m_hitPowerPercent >= 0.9f)
 					{
 						//効果音を鳴らす
 						m_sound.setSEVolume(0.4f);
@@ -719,7 +720,7 @@ void BilliardScene::update(float deltaTime)
 
 					//ショット力が最大限を超えた場合、ショット力をリセットする
 					//※1.0fで最大ショット力だが、少し余裕を持たせておくことでプレイヤーが遊びやすいようにしておく
-					if (m_player->m_hitPowerPercent > 1.15f)
+					if (m_player->m_hitPowerPercent > 1.2f)
 					{
 						m_player->m_hitPowerPercent = 0.2f;
 					}
@@ -1306,7 +1307,7 @@ void BilliardScene::draw()
 			auto fadedinSE = [&](float prevAlpha, float currentAlpha) {
 
 				//星がフェードインし終えた1フレームだけ効果音を出す
-				if (prevAlpha < 255.0f && currentAlpha >= 255.0f)
+				if (prevAlpha < 100.0f && currentAlpha >= 100.0f)
 				{
 					m_sound.setSEVolume(0.3f);
 					m_sound.playSE(L"src\\タップ音.wav");
@@ -1753,7 +1754,7 @@ void BilliardScene::setupStage(int stageIndex)
 		//ステージ2
 
 		const std::wstring stageFilePath = L"src\\MasSwapBilliard_Stage01.csv";
-		const BallState ballstate = BallState::Normal;
+		const BallState ballstate = BallState::Light;
 
 		//ステージの読み込み
 		if (!loadStageFromCSV(stageFilePath)) throw std::exception();
@@ -1766,7 +1767,7 @@ void BilliardScene::setupStage(int stageIndex)
 		m_remainingShots = m_maxShots;
 
 		//ノルマショット数
-		m_quotaRemainingShots = 1;
+		m_quotaRemainingShots = 3;
 		break;
 	}
 
@@ -1806,11 +1807,11 @@ void BilliardScene::setupStage(int stageIndex)
 		m_player->setBallState(ballstate);
 
 		//初期ショット数
-		m_maxShots = 10;
+		m_maxShots = 5;
 		m_remainingShots = m_maxShots;
 
 		//ノルマショット数
-		m_quotaRemainingShots = 5;
+		m_quotaRemainingShots = 2;
 		break;
 	}
 
@@ -1841,7 +1842,7 @@ void BilliardScene::setupStage(int stageIndex)
 		//ステージ6
 
 		const std::wstring stageFilePath = L"src\\MasSwapBilliard_Stage05.csv";
-		const BallState ballstate = BallState::Normal;
+		const BallState ballstate = BallState::Swap;
 
 		//ステージの読み込み
 		if (!loadStageFromCSV(stageFilePath)) throw std::exception();
@@ -1850,11 +1851,11 @@ void BilliardScene::setupStage(int stageIndex)
 		m_player->setBallState(ballstate);
 
 		//初期ショット数
-		m_maxShots = 10;
+		m_maxShots = 2;
 		m_remainingShots = m_maxShots;
 
 		//ノルマショット数
-		m_quotaRemainingShots = 2;
+		m_quotaRemainingShots = 0;
 		break;
 	}
 
@@ -1872,11 +1873,11 @@ void BilliardScene::setupStage(int stageIndex)
 		m_player->setBallState(ballstate);
 
 		//初期ショット数
-		m_maxShots = 5;
+		m_maxShots = 2;
 		m_remainingShots = m_maxShots;
 
 		//ノルマショット数
-		m_quotaRemainingShots = 4;
+		m_quotaRemainingShots = 1;
 		break;
 	}
 
@@ -1885,7 +1886,7 @@ void BilliardScene::setupStage(int stageIndex)
 		//ステージ8
 
 		const std::wstring stageFilePath = L"src\\MasSwapBilliard_Stage07.csv";
-		const BallState ballstate = BallState::Normal;
+		const BallState ballstate = BallState::Swap;
 
 		//ステージの読み込み
 		if (!loadStageFromCSV(stageFilePath)) throw std::exception();
@@ -1894,11 +1895,11 @@ void BilliardScene::setupStage(int stageIndex)
 		m_player->setBallState(ballstate);
 
 		//初期ショット数
-		m_maxShots = 10;
+		m_maxShots = 13;
 		m_remainingShots = m_maxShots;
 
 		//ノルマショット数
-		m_quotaRemainingShots = 2;
+		m_quotaRemainingShots = 3;
 
 		//最終ステージには、次のステージに移行するボタンが必要ないので削除する
 		gameClearBtn.clear();

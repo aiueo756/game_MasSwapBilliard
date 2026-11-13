@@ -37,7 +37,8 @@ SoundActor::~SoundActor()
 
 void SoundActor::playBGM(const wchar_t* filePath, bool loop)
 {
-	stopBGM(); //鳴っているBGMがあれば止めてメモリ解放
+	//鳴っているBGMがあれば止めてメモリ解放
+	stopBGM(); 
 
 	//WAVファイルの読み込み
 	HMMIO hmmio = mmioOpenW((LPWSTR)filePath, nullptr, MMIO_READ | MMIO_ALLOCBUF);
@@ -74,8 +75,10 @@ void SoundActor::playBGM(const wchar_t* filePath, bool loop)
 		buffer.pAudioData = pBGMData;
 		buffer.Flags = XAUDIO2_END_OF_STREAM;
 
-		if (loop) {
-			buffer.LoopCount = XAUDIO2_LOOP_INFINITE; //無限ループ設定
+		if (loop)
+		{
+			//無限ループ設定
+			buffer.LoopCount = XAUDIO2_LOOP_INFINITE; 
 		}
 
 		pBGMVoice->SubmitSourceBuffer(&buffer);
@@ -179,7 +182,9 @@ void SoundActor::playSE(const wchar_t* filePath)
 
 	//キャッシュの取得
 	auto& resource = m_seCache[pathStr];
-	if (!resource.pAudioData) return;		//読み込み失敗したら何もしない
+	
+	//読み込み失敗したら何もしない
+	if (!resource.pAudioData) return;		
 
 	//ソースボイスの作成と再生
 	IXAudio2SourceVoice* pSourceVoice = nullptr;
@@ -227,7 +232,7 @@ void SoundActor::setSEVolume(float volume)
 {
 	seVolume = (std::max)(0.0f, (std::min)(1.0f, volume));
 
-	// 現在再生中のすべてのSEボイスに対しても音量を一括反映
+	//現在再生中のすべてのSEボイスに対しても音量を一括反映
 	for (auto& se : activeSEs)
 	{
 		if (se.pSourceVoice)
@@ -327,15 +332,15 @@ void SoundActor::clearFinishedSE()
 		XAUDIO2_VOICE_STATE state;
 		it->pSourceVoice->GetState(&state);
 
-		// 待機中のバッファが0になった＝再生が完全に終了した
+		//待機中のバッファが0になった＝再生が完全に終了した
 		if (state.BuffersQueued == 0) 
 		{
 			it->pSourceVoice->Stop(0);
 
-			// ボイスの破棄
+			//ボイスの破棄
 			it->pSourceVoice->DestroyVoice(); 
 			
-			// リストから削除
+			//リストから削除
 			it = activeSEs.erase(it);        
 		}
 		else
