@@ -214,15 +214,17 @@ struct Button
 	COLORREF penColor;
 	COLORREF hoverColor;
 	bool isSelected;
+	bool isActive;
 
 	Button(
-		const Box& b = Box(), 
-		const Text& t = Text(), 
+		const Box& b = Box(),
+		const Text& t = Text(),
 		const std::wstring& filePath = L"",
-		const COLORREF& fColor = RGB(180, 180, 180), 
-		const COLORREF& pColor = RGB(220, 220, 220), 
+		const COLORREF& fColor = RGB(180, 180, 180),
+		const COLORREF& pColor = RGB(220, 220, 220),
 		const COLORREF& hColor = RGB(100, 100, 100),
-		bool selected = false
+		bool selected = false,
+		bool active = true
 	)
 		: box(b)
 		, text(t)
@@ -231,6 +233,7 @@ struct Button
 		, penColor(pColor)
 		, hoverColor(hColor)
 		, isSelected(selected) 
+		, isActive(active)
 	{}
 };
 

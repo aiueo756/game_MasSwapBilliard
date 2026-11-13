@@ -9,8 +9,10 @@ TitleScene::TitleScene(Game* game)
 	, m_screenMode(ScreenMode::TitleScene)
 	, titleButtonIndex(0)
 	, explanationButtonIndex(0) 
+	, explanationControllButtonIndex(0)
 	, explanationControllImageIndex(0)
 	, isActiveExplanationControll(false)
+	, explanationRuleButtonIndex(0)
 	, explanationRuleImageIndex(0)
 	, isActiveExplanationRule(false)
 	, stageSelectButtonIndex(0)
@@ -135,6 +137,62 @@ TitleScene::TitleScene(Game* game)
 	};
 	//ボタンの決定キー設定
 	explanationBtnConfig.decideKeys = {
+		VK_SPACE,VK_RETURN
+	};
+
+	//遊び方説明（操作方法）のボタン
+	explanationControllBtn.emplace_back(
+		Button(Box(Vector2d(161.0f, 680.0f), 60.0f, 60.0f),
+		Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"←"),
+		L"src\\button_square_gray_128x128.png",
+		RGB(180, 180, 180),
+		RGB(255, 0, 0),
+		RGB(255, 0, 10))
+	);
+	explanationControllBtn.emplace_back(
+		Button(Box(Vector2d(239.0f, 680.0f), 60.0f, 60.0f),
+		Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"→"),
+		L"src\\button_square_gray_128x128.png",
+		RGB(180, 180, 180),
+		RGB(255, 0, 0),
+		RGB(255, 0, 10))
+	);
+
+	//ボタンのアクションキー設定
+	explanationControllBtnConfig.moveActions = {
+		{{'A',VK_LEFT}, -1 },
+		{{'D',VK_RIGHT}, 1 }
+	};
+	//ボタンの決定キー設定
+	explanationControllBtnConfig.decideKeys = {
+		VK_SPACE,VK_RETURN 
+	};
+
+	//遊び方説明（ルール）のボタン
+	explanationRuleBtn.emplace_back(
+		Button(Box(Vector2d(161.0f, 680.0f), 60.0f, 60.0f),
+			Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"←"),
+			L"src\\button_square_gray_128x128.png",
+			RGB(180, 180, 180),
+			RGB(255, 0, 0),
+			RGB(255, 0, 10))
+	);
+	explanationRuleBtn.emplace_back(
+		Button(Box(Vector2d(239.0f, 680.0f), 60.0f, 60.0f),
+			Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"→"),
+			L"src\\button_square_gray_128x128.png",
+			RGB(180, 180, 180),
+			RGB(255, 0, 0),
+			RGB(255, 0, 10))
+	);
+
+	//ボタンのアクションキー設定
+	explanationRuleBtnConfig.moveActions = {
+		{{'A',VK_LEFT}, -1 },
+		{{'D',VK_RIGHT}, 1 }
+	};
+	//ボタンの決定キー設定
+	explanationRuleBtnConfig.decideKeys = {
 		VK_SPACE,VK_RETURN
 	};
 
@@ -306,22 +364,34 @@ void TitleScene::update(float deltaTime)
 		}
 		else if (isActiveExplanationControll)
 		{
-			//キーボードによるボタン選択
-			if (keyboard.isReleased('A') || keyboard.isReleased(VK_LEFT))
-			{
-				explanationControllImageIndex--;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
-			if (keyboard.isReleased('D') || keyboard.isReleased(VK_RIGHT))
-			{
-				explanationControllImageIndex++;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
+			int decidedButtonIndex = m_game->updateButtons(
+				explanationControllBtn,
+				explanationButtonIndex,
+				m_sound,
+				explanationControllBtnConfig
+			);
 
-			//インデックスが配列に、収まるようにする
-			explanationControllImageIndex = std::clamp(explanationControllImageIndex, 0, (int)(m_explanationControllBG.size() - 1));
+			if (decidedButtonIndex != -1)
+			{
+				switch (decidedButtonIndex)
+				{
+				case 0:
+					explanationControllImageIndex--;
+					break;
+
+				case 1:
+					explanationControllImageIndex++;
+					break;
+
+				default:
+					break;
+				}
+
+				//インデックスが配列に収まるようにする
+				explanationControllImageIndex = std::clamp(
+					explanationControllImageIndex, 0, (int)(m_explanationControllBG.size() - 1)
+				);
+			}
 
 			// 操作方法説明画面から戻る
 			if (keyboard.isReleased(VK_ESCAPE))
@@ -332,22 +402,34 @@ void TitleScene::update(float deltaTime)
 		}
 		else if (isActiveExplanationRule)
 		{
-			//キーボードによるボタン選択
-			if (keyboard.isReleased('A') || keyboard.isReleased(VK_LEFT))
-			{
-				explanationRuleImageIndex--;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
-			if (keyboard.isReleased('D') || keyboard.isReleased(VK_RIGHT))
-			{
-				explanationRuleImageIndex++;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
+			int decidedButtonIndex = m_game->updateButtons(
+				explanationRuleBtn,
+				explanationButtonIndex,
+				m_sound,
+				explanationRuleBtnConfig
+			);
 
-			//インデックスが配列に、収まるようにする
-			explanationRuleImageIndex = std::clamp(explanationRuleImageIndex, 0, (int)(m_explanationRuleBG.size() - 1));
+			if (decidedButtonIndex != -1)
+			{
+				switch (decidedButtonIndex)
+				{
+				case 0:
+					explanationRuleImageIndex--;
+					break;
+
+				case 1:
+					explanationRuleImageIndex++;
+					break;
+
+				default:
+					break;
+				}
+
+				//インデックスが配列に収まるようにする
+				explanationRuleImageIndex = std::clamp(
+					explanationRuleImageIndex, 0, (int)(m_explanationRuleBG.size() - 1)
+				);
+			}
 
 			//ルール説明画面から戻る
 			if (keyboard.isReleased(VK_ESCAPE))
@@ -473,21 +555,7 @@ void TitleScene::draw()
 				3, true
 			);
 
-			//UI画像を描画
-			if(explanationControllImageIndex != 0) m_game->drawImage(
-				L"src\\key_left_arrow_362x362.png", 
-				Vector2d(181.0f, 680.0f),
-				ZeroVec2d,
-				Vector2d(60.0f, 60.0f)
-			);
-			//UI画像を描画
-			if(explanationControllImageIndex != m_explanationControllBG.size() - 1) m_game->drawImage(
-				L"src\\key_right_arrow_362x362.png", 
-				Vector2d(239.0f, 680.0f), 
-				ZeroVec2d,
-				Vector2d(60.0f, 60.0f)
-			);
-
+			m_game->drawButtons(explanationControllBtn.data(), (int)(explanationControllBtn.size()), true, 10);
 		}
 		//ルール説明画面
 		else if (isActiveExplanationRule)
@@ -521,19 +589,7 @@ void TitleScene::draw()
 				3, true
 			);
 
-			//UI画像を描画
-			if(explanationRuleImageIndex != 0) m_game->drawImage(
-				L"src\\key_left_arrow_362x362.png", 
-				Vector2d(181.0f, 680.0f),
-				ZeroVec2d, 
-				Vector2d(60.0f, 60.0f)
-			);
-			if(explanationRuleImageIndex != m_explanationRuleBG.size() - 1) m_game->drawImage(
-				L"src\\key_right_arrow_362x362.png",
-				Vector2d(239.0f, 680.0f), 
-				ZeroVec2d, 
-				Vector2d(60.0f, 60.0f)
-			);
+			m_game->drawButtons(explanationRuleBtn.data(), (int)(explanationRuleBtn.size()), true, 10);
 		}
 	}
 	else if (m_screenMode == ScreenMode::StageSelectScene)

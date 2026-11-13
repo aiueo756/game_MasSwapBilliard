@@ -141,12 +141,24 @@ private:
 	ButtonConfig explanationBtnConfig;
 
 	//遊び方（操作説明）
+	//ボタン
+	std::vector<Button> explanationControllBtn;
+	//ボタンインデックス
+	int explanationControllButtonIndex;
+	//ボタン設定
+	ButtonConfig explanationControllBtnConfig;
 	//操作説明画面のアクティブ状態
 	bool isActiveExplanationControll;
 	//操作説明画像用のインデックス
 	int explanationControllImageIndex;
 	
 	//遊び方（ルール説明）
+	//ボタン
+	std::vector<Button> explanationRuleBtn;
+	//ボタンインデックス
+	int explanationRuleButtonIndex;
+	//ボタン設定
+	ButtonConfig explanationRuleBtnConfig;
 	//ルール説明画面のアクティブ状態
 	bool isActiveExplanationRule;
 	//ルール説明画像用のインデックス

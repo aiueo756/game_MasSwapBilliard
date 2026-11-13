@@ -327,9 +327,10 @@ bool BallActor::impactBlock(BlockActor* block)
 			float restitution = 0.8f;
 
 			//球の重さに応じて反射の強さを変える（重い球ほど反射しにくい）
-			restitution -= m_mass * 0.1f;
+			restitution -= m_mass * 0.01f;
 			//反発係数が0未満にならないように制限する
 			restitution = (std::max)(0.0f, restitution);
+			
 
 			//反発係数に応じた速度を代入
 			m_vel.x = m_vel.x - (1.0f + restitution) * vn * normal.x;

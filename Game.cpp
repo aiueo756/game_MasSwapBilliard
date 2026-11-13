@@ -1259,6 +1259,7 @@ int Game::updateButtons(
 	//今のボタンインデックスを保存
 	int prevButtonIndex = btnIndex;
 	bool isMouseHovering = false;
+	int btnCount = (int)(btns.size());
 
 	//指定されたキー配列のどれかが押されているか判定するラムダ式
 	auto isKeyReleased = [&](const std::vector<BYTE>& keys) {
@@ -1270,24 +1271,38 @@ int Game::updateButtons(
 
 		//指定されたキーが押されなかったらfalseを返す
 		return false;
-		};
+	};
 
 	//キーボードによるインデックス操作
+	int moveStep = 0;
 	for (const auto& action : config.moveActions)
 	{
 		if (isKeyReleased(action.keys))
 		{
-			//指定したインデックス移動量を足す
-			btnIndex += action.indexStep;
+			moveStep = action.indexStep;
 
 			//1フレームに重なって移動させないためのガード
 			break;
 		}
 	}
 
+	if (moveStep != 0)
+	{
+		for (int i = 0; i < btnCount; ++i)
+		{
+			btnIndex += moveStep;
+
+			btnIndex = (btnIndex % btnCount + btnCount) % btnCount;
+
+			if (btns[btnIndex].isActive) break;
+		}
+	}
+
 	//マウスによるインデックス操作
 	for (int i = 0; i < btns.size(); ++i)
 	{
+		if(!btns[i].isActive) continue;
+
 		if (detectPointToBoxCollision(m_mouse.getPos(), btns[i].box))
 		{
 			btnIndex = i;
@@ -1295,10 +1310,6 @@ int Game::updateButtons(
 			break;
 		}
 	}
-
-	//インデックスのループ処理
-	int btnCount = (int)(btns.size());
-	btnIndex = (btnIndex % btnCount + btnCount) % btnCount;
 
 	//カーソル移動のSE再生
 	if (btnIndex != prevButtonIndex && !config.moveSE.empty())
@@ -1310,7 +1321,8 @@ int Game::updateButtons(
 	//ボタンの選択状態（見た目）を更新
 	for (int i = 0; i < btnCount; ++i)
 	{
-		btns[i].isSelected = (i == btnIndex);
+		//選択中かつ、アクティブな場合のみtrueにする
+		btns[i].isSelected = (i == btnIndex) && btns[i].isActive;
 	}
 
 	//決定処理
@@ -1439,6 +1451,8 @@ void Game::drawButtons(Button* btns, int buttonNum,bool is9Slice,int cornerSize)
 
 	for (int i = 0; i < count; ++i)
 	{
+		if (!btns[i].isActive) continue;
+
 		drawButton(btns[i],is9Slice,cornerSize);
 	}
 }

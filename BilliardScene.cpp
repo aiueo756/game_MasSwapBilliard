@@ -30,8 +30,10 @@ BilliardScene::BilliardScene(class Game* game)
 	, gameOverButtonIndex(0)
 	, gameClearButtonIndex(0)
 	, explanationButtonIndex(0)
+	, explanationControllButtonIndex(0)
 	, isActiveExplanationControll(false)
 	, explanationControllImageIndex(0)
+	, explanationRuleButtonIndex(0)
 	, isActiveExplanationRule(false)
 	, explanationRuleImageIndex(0)
 {
@@ -158,6 +160,34 @@ BilliardScene::BilliardScene(class Game* game)
 		if (!m_explanationControllBG[i].isEnabled()) throw std::exception();
 	}
 
+	//遊び方（操作方法）のボタン
+	explanationControllBtn.emplace_back(
+		Button(Box(Vector2d(161.0f, 680.0f), 60.0f, 60.0f),
+		Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"←"),
+		L"src\\button_square_gray_128x128.png",
+		RGB(180, 180, 180),
+		RGB(255, 0, 0),
+		RGB(255, 0, 10))
+	);
+	explanationControllBtn.emplace_back(
+		Button(Box(Vector2d(239.0f, 680.0f), 60.0f, 60.0f),
+			Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"→"),
+			L"src\\button_square_gray_128x128.png",
+			RGB(180, 180, 180),
+			RGB(255, 0, 0),
+			RGB(255, 0, 10))
+	);
+
+	//ボタンのアクションキー設定
+	explanationControllBtnConfig.moveActions = {
+		{{'A',VK_LEFT}, -1 },
+		{{'D',VK_RIGHT}, 1 }
+	};
+	//ボタンの決定キー設定
+	explanationControllBtnConfig.decideKeys = {
+		VK_SPACE,VK_RETURN
+	};
+	
 	//ゲーム説明画像の読み込み（ルール）
 	m_explanationRuleBG.emplace_back(
 		this,
@@ -234,6 +264,34 @@ BilliardScene::BilliardScene(class Game* game)
 	{
 		if (!m_explanationRuleBG[i].isEnabled()) throw std::exception();
 	}
+
+	//遊び方説明（ルール）のボタン
+	explanationRuleBtn.emplace_back(
+		Button(Box(Vector2d(161.0f, 680.0f), 60.0f, 60.0f),
+			Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"←"),
+			L"src\\button_square_gray_128x128.png",
+			RGB(180, 180, 180),
+			RGB(255, 0, 0),
+			RGB(255, 0, 10))
+	);
+	explanationRuleBtn.emplace_back(
+		Button(Box(Vector2d(239.0f, 680.0f), 60.0f, 60.0f),
+			Text(32, RGB(255, 0, 0), RGB(255, 255, 255), 3, L"えるまー", L"→"),
+			L"src\\button_square_gray_128x128.png",
+			RGB(180, 180, 180),
+			RGB(255, 0, 0),
+			RGB(255, 0, 10))
+	);
+
+	//ボタンのアクションキー設定
+	explanationRuleBtnConfig.moveActions = {
+		{{'A',VK_LEFT}, -1 },
+		{{'D',VK_RIGHT}, 1 }
+	};
+	//ボタンの決定キー設定
+	explanationRuleBtnConfig.decideKeys = {
+		VK_SPACE,VK_RETURN
+	};
 
 	//オブジェクト生成
 	{
@@ -614,7 +672,8 @@ void BilliardScene::update(float deltaTime)
 				//逆時計周り
 				if (keyboard.isDown(VK_LEFT) || keyboard.isDown('A'))
 				{
-					float aVel = 120.0f;				//角加速度
+					//角加速度
+					float aVel = 120.0f;				
 					m_player->m_hitAngleDegVel += aVel * deltaTime;	
 
 					//速度を制限する
@@ -626,7 +685,8 @@ void BilliardScene::update(float deltaTime)
 				//時計周り
 				else if (keyboard.isDown(VK_RIGHT) || keyboard.isDown('D'))
 				{
-					float aVel = 120.0f;				//角加速度
+					//角加速度
+					float aVel = 120.0f;				
 					m_player->m_hitAngleDegVel += aVel * deltaTime;
 
 					//速度を制限する
@@ -910,22 +970,34 @@ void BilliardScene::update(float deltaTime)
 		}
 		else if (isActiveExplanationControll)
 		{
-			//キーボードによるボタン選択
-			if (keyboard.isPressed('A') || keyboard.isPressed(VK_LEFT))
-			{
-				explanationControllImageIndex--;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
-			if (keyboard.isPressed('D') || keyboard.isPressed(VK_RIGHT))
-			{
-				explanationControllImageIndex++;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
+			int decidedButtonIndex = m_game->updateButtons(
+				explanationControllBtn,
+				explanationButtonIndex,
+				m_sound,
+				explanationControllBtnConfig
+			);
 
-			//インデックスが配列に、収まるようにする
-			explanationControllImageIndex = std::clamp(explanationControllImageIndex, 0, (int)(m_explanationControllBG.size() - 1));
+			if (decidedButtonIndex != -1)
+			{
+				switch (decidedButtonIndex)
+				{
+				case 0:
+					explanationControllImageIndex--;
+					break;
+
+				case 1:
+					explanationControllImageIndex++;
+					break;
+
+				default:
+					break;
+				}
+
+				//インデックスが配列に収まるようにする
+				explanationControllImageIndex = std::clamp(
+					explanationControllImageIndex, 0, (int)(m_explanationControllBG.size() - 1)
+				);
+			}
 
 			//ゲーム説明画面（操作方法）から戻る
 			if (keyboard.isReleased(VK_ESCAPE))
@@ -936,22 +1008,34 @@ void BilliardScene::update(float deltaTime)
 		}
 		else if (isActiveExplanationRule)
 		{
-			//キーボードによるボタン選択
-			if (keyboard.isReleased('A') || keyboard.isReleased(VK_LEFT))
-			{
-				explanationRuleImageIndex--;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
-			if (keyboard.isReleased('D') || keyboard.isReleased(VK_RIGHT))
-			{
-				explanationRuleImageIndex++;
-				m_sound.setSEVolume(0.3f);
-				m_sound.playSE(L"src\\ビリヤードのショット.wav");
-			}
+			int decidedButtonIndex = m_game->updateButtons(
+				explanationRuleBtn,
+				explanationButtonIndex,
+				m_sound,
+				explanationRuleBtnConfig
+			);
 
-			//インデックスが配列に、収まるようにする
-			explanationRuleImageIndex = std::clamp(explanationRuleImageIndex, 0, (int)(m_explanationRuleBG.size() - 1));
+			if (decidedButtonIndex != -1)
+			{
+				switch (decidedButtonIndex)
+				{
+				case 0:
+					explanationRuleImageIndex--;
+					break;
+
+				case 1:
+					explanationRuleImageIndex++;
+					break;
+
+				default:
+					break;
+				}
+
+				//インデックスが配列に収まるようにする
+				explanationRuleImageIndex = std::clamp(
+					explanationRuleImageIndex, 0, (int)(m_explanationRuleBG.size() - 1)
+				);
+			}
 
 			//ゲーム説明画面（ルール）から戻る
 			if (keyboard.isReleased(VK_ESCAPE))
@@ -1474,19 +1558,7 @@ void BilliardScene::draw()
 				3, true
 			);
 
-			//UI画像を描画
-			if(explanationControllImageIndex != 0) m_game->drawImage(
-				L"src\\key_left_arrow_362x362.png", 
-				Vector2d(181.0f, 680.0f), 
-				ZeroVec2d,
-				Vector2d(60.0f, 60.0f)
-			);
-			if(explanationControllImageIndex != m_explanationControllBG.size() - 1) m_game->drawImage(
-				L"src\\key_right_arrow_362x362.png",
-				Vector2d(239.0f, 680.0f), 
-				ZeroVec2d, 
-				Vector2d(60.0f, 60.0f)
-			);
+			m_game->drawButtons(explanationControllBtn.data(), (int)(explanationControllBtn.size()), true, 10);
 		}
 		else if (isActiveExplanationRule)
 		{
@@ -1536,19 +1608,7 @@ void BilliardScene::draw()
 				3, true
 			);
 
-			//UI画像を描画
-			if(explanationRuleImageIndex != 0) m_game->drawImage(
-				L"src\\key_left_arrow_362x362.png",
-				Vector2d(181.0f, 680.0f), 
-				ZeroVec2d, 
-				Vector2d(60.0f, 60.0f)
-			);
-			if(explanationRuleImageIndex != m_explanationRuleBG.size() - 1) m_game->drawImage(
-				L"src\\key_right_arrow_362x362.png",
-				Vector2d(239.0f, 680.0f), 
-				ZeroVec2d, 
-				Vector2d(60.0f, 60.0f)
-			);
+			m_game->drawButtons(explanationRuleBtn.data(), (int)(explanationRuleBtn.size()), true, 10);
 		}
 	}
 
