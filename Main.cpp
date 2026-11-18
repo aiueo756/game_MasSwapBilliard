@@ -26,6 +26,9 @@ int WINAPI wWinMain(
 	_In_ int nCmdShow
 )
 {
+	//ウィンドウに関するあらゆる処理の前にDPIスケーリングを無効化する
+	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+
 	//ウィンドウの登録と生成
 	//ウィンドウクラス構造体の設定
 	WNDCLASSEXW wc = {};
