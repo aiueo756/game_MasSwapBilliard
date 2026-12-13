@@ -201,14 +201,13 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 
 	//物理的な完全位置補正（めり込み問題を解消するため）
 	float overlap = c1.radius + c2.radius - dis;
+	float invM1 = 1.0f / b1->m_mass;
+	float invM2 = 1.0f / b2->m_mass;
+	float invSum = invM1 + invM2;
 	if (overlap > 0.0f)
 	{
-		float invM1 = 1.0f / b1->m_mass;
-		float invM2 = 1.0f / b2->m_mass;
-		float invSum = invM1 + invM2;
-
-		//判定の境界線から確実に抜け出させるため +0.2px のクリアランスを確保
-		float pushDistance = overlap + 0.2f;
+		//判定の境界線から確実に抜け出させるため1.0pxのクリアランスを確保
+		float pushDistance = overlap + 1.0f;
 
 		b1->m_pos.x -= nx * (pushDistance * invM1 / invSum);
 		b1->m_pos.y -= ny * (pushDistance * invM1 / invSum);
@@ -230,16 +229,16 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 		//めり込み量に応じた押し出し速度（ピクセル/秒）を付与して物理的に引き離す
 		float separationSpeed = (std::max)(overlap * 30.0f, 15.0f);
 
-		b1->m_vel.x -= nx * separationSpeed;
-		b1->m_vel.y -= ny * separationSpeed;
-		b2->m_vel.x += nx * separationSpeed;
-		b2->m_vel.y += ny * separationSpeed;
+		b1->m_vel.x -= nx * (separationSpeed * invM1 / invSum);
+		b1->m_vel.y -= ny * (separationSpeed * invM2 / invSum);
+		b2->m_vel.x += nx * (separationSpeed * invM2 / invSum);
+		b2->m_vel.y += ny * (separationSpeed * invM2 / invSum);
 
 		return false; 
 	}
 
 	//勢いのある衝突（通常インパルス計算）
-	float impulse = -(1.0f + b1->m_restitution) * vn / ((1.0f / b1->m_mass) + (1.0f / b2->m_mass));
+	float impulse = -(1.0f + (b1->m_restitution + b2->m_restitution) * 0.5f) * vn / ((1.0f / b1->m_mass) + (1.0f / b2->m_mass));
 	float impulseX = impulse * nx;
 	float impulseY = impulse * ny;
 
@@ -256,12 +255,6 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 		std::swap(b1->m_pos, b2->m_pos);
 		//球同士の速度を入れ替え
 		std::swap(b1->m_vel, b2->m_vel);
-
-		//スワップ後に球同士がめり込まなように、反射方向に1pxだけ動かす
-		b1->m_pos.x += nx * 1.0f;
-		b1->m_pos.y += ny * 1.0f;
-		b2->m_pos.x -= nx * 1.0f;
-		b2->m_pos.y -= ny * 1.0f;
 	}
 
 	//処理が正常に終了したらtrueを返す
