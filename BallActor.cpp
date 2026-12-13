@@ -230,7 +230,7 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 		float separationSpeed = (std::max)(overlap * 30.0f, 15.0f);
 
 		b1->m_vel.x -= nx * (separationSpeed * invM1 / invSum);
-		b1->m_vel.y -= ny * (separationSpeed * invM2 / invSum);
+		b1->m_vel.y -= ny * (separationSpeed * invM1 / invSum);
 		b2->m_vel.x += nx * (separationSpeed * invM2 / invSum);
 		b2->m_vel.y += ny * (separationSpeed * invM2 / invSum);
 
@@ -238,7 +238,9 @@ bool BallActor::impactBallToBall(BallActor* b1, BallActor* b2,bool isActiveSwap)
 	}
 
 	//勢いのある衝突（通常インパルス計算）
-	float impulse = -(1.0f + (b1->m_restitution + b2->m_restitution) * 0.5f) * vn / ((1.0f / b1->m_mass) + (1.0f / b2->m_mass));
+	float impulse = -
+		(1.0f + (b1->m_restitution + b2->m_restitution) * 0.5f) *
+		vn / ((1.0f / b1->m_mass) + (1.0f / b2->m_mass));
 	float impulseX = impulse * nx;
 	float impulseY = impulse * ny;
 
